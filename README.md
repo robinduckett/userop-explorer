@@ -1,4 +1,4 @@
-# calldata
+# userop-explorer
 
 A terminal tool for decoding Ethereum calldata. Paste any hex blob and get back a
 navigable tree of what it actually does — including everything nested inside it:
