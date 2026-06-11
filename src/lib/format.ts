@@ -58,7 +58,6 @@ function renderCallInto(
   c: Record<keyof typeof codes, Paint>,
   opts: FormatOptions,
 ): void {
-  // header
   const badge = c.gray(`[${SOURCE_BADGE[call.source]}${call.exact ? " ✓" : ""}]`);
   if (call.signature) {
     const sig = call.signature;

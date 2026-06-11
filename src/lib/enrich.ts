@@ -257,15 +257,16 @@ function annotateTokenNode(node: ParamNode, info: TokenInfo): void {
 
 /** Rewrite an amount node's hint with decimals-adjusted token + USD values. */
 function annotateAmount(node: ParamNode, token: TokenInfo, price: number | null): void {
-  /* v8 ignore next -- callers pre-filter on node.value being present */
+  /* v8 ignore next -- @preserve: callers pre-filter on node.value being present */
   if (node.value === undefined) return;
   let v: bigint;
   try {
     v = BigInt(node.value);
-    /* v8 ignore next 3 -- uint nodes always carry decimal strings from formatValue */
+    /* v8 ignore start -- @preserve: uint nodes always carry decimal strings from formatValue */
   } catch {
     return;
   }
+  /* v8 ignore stop -- @preserve */
   if (v === maxUint256) return; // keep the "max uint256 (unlimited)" hint
   if (node.hint?.includes(` ${token.symbol}`)) return; // already annotated
 

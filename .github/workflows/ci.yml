@@ -16,6 +16,11 @@ jobs:
         with:
           bun-version: latest
 
+      # vitest/eslint execute under Node — pin the LTS the project targets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 

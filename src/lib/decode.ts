@@ -53,10 +53,9 @@ export async function decodeCalldata(input: string, opts: DecodeOptions = {}): P
   const hex = normalizeCalldata(input);
   const call = await decodeHex(hex, opts, 0);
   if (opts.enrich) {
-    /* v8 ignore next 3 -- enrichCall never throws today; the catch is a safety net */
-    await enrichCall(call, { chainId: opts.chainId ?? 1, target: opts.target }).catch(() => {
-      /* enrichment is strictly best-effort */
-    });
+    // enrichment is strictly best-effort; the catch is a safety net
+    /* v8 ignore next -- @preserve */
+    await enrichCall(call, { chainId: opts.chainId ?? 1, target: opts.target }).catch(() => {});
   }
   return call;
 }
@@ -171,6 +170,7 @@ async function decodeHex(hex: `0x${string}`, opts: DecodeOptions, depth: number)
   // 4. maybe it's ABI-encoded data with no selector at all
   if (len % 32 === 0 && len >= 64) {
     const raw = tryGuessRawBlob(hex);
+    /* v8 ignore else -- @preserve: the guesser succeeds on any word-aligned payload */
     if (raw) {
       const params = await buildNodes(raw.inputs, raw.args, opts, depth);
       return {
@@ -232,20 +232,22 @@ function safeParseItem(signature: string): AbiFunction | null {
 function displaySignature(item: AbiFunction): string {
   try {
     return formatAbiItem(item, { includeName: true }).replace(/^function\s+/, "");
-    /* v8 ignore next 3 -- only reachable with a malformed verified-ABI item */
+    /* v8 ignore start -- @preserve: only reachable with a malformed verified-ABI item */
   } catch {
     return item.name;
   }
+  /* v8 ignore stop -- @preserve */
 }
 
 /** Re-encode decoded args canonically; null when the args can't round-trip. */
 function reencode(item: AbiFunction, args: readonly unknown[]): string | null {
   try {
     return encodeFunctionData({ abi: [item], functionName: item.name, args: args as any }).toLowerCase();
-    /* v8 ignore next 3 -- values produced by decodeFunctionData always re-encode */
+    /* v8 ignore start -- @preserve: values produced by decodeFunctionData always re-encode */
   } catch {
     return null;
   }
+  /* v8 ignore stop -- @preserve */
 }
 
 /** Order-preserving de-duplication. */
@@ -277,10 +279,11 @@ function tryGuessCalldata(
     const inputs = parseAbiParameters(types.join(", "));
     const args = decodeAbiParameters(inputs, ("0x" + hex.slice(10)) as `0x${string}`);
     return { signature: `unknown_${selector.slice(2)}(${types.join(",")})`, inputs, args };
-    /* v8 ignore next 3 -- abi-guesser throws on misaligned data before viem can */
+    /* v8 ignore start -- @preserve: abi-guesser throws on misaligned data before viem can */
   } catch {
     return null;
   }
+  /* v8 ignore stop -- @preserve */
 }
 
 /** Infer parameter types for selector-less ABI-encoded data via abi-guesser. */
@@ -289,16 +292,17 @@ function tryGuessRawBlob(
 ): { inputs: readonly AbiParameter[]; args: readonly unknown[] } | null {
   try {
     const paramTypes = guessAbiEncodedData(hex);
-    /* v8 ignore next -- guessAbiEncodedData yields at least one type for word-aligned input */
+    /* v8 ignore next -- @preserve: guessAbiEncodedData yields at least one type for word-aligned input */
     if (!paramTypes || paramTypes.length === 0) return null;
     const types = paramTypes.map((p: any) => sanitizeGuessedType(p.format()));
     const inputs = parseAbiParameters(types.join(", "));
     const args = decodeAbiParameters(inputs, hex);
     return { inputs, args };
-    /* v8 ignore next 3 -- defensive against abi-guesser/viem disagreements */
+    /* v8 ignore start -- @preserve: defensive against abi-guesser/viem disagreements */
   } catch {
     return null;
   }
+  /* v8 ignore stop -- @preserve */
 }
 
 // ── parameter tree construction ──────────────────────────────────────────────
@@ -334,7 +338,7 @@ async function buildNode(
   const name = input.name || fallbackName;
   const type = input.type;
 
-  // arrays (dynamic and fixed-size)
+  // matches both dynamic `T[]` and fixed-size `T[n]`
   const arrayMatch = type.match(/^(.*)\[(\d*)\]$/);
   if (arrayMatch && Array.isArray(value)) {
     const innerType = arrayMatch[1]!;
@@ -346,7 +350,6 @@ async function buildNode(
     return { name, type, children };
   }
 
-  // tuples
   if (type === "tuple" && "components" in input && input.components) {
     const components = input.components as readonly AbiParameter[];
     // viem returns objects only when every component is named
@@ -361,7 +364,6 @@ async function buildNode(
   const special = await specialBytesNode(name, type, value, opts, depth, ctx);
   if (special) return special;
 
-  // leaves
   const formatted = formatValue(type, value, name);
   const node: ParamNode = { name, type, ...formatted };
 
@@ -416,7 +418,7 @@ async function tryNestedRawBlob(
   const len = byteLength(hex);
   if (depth >= maxDepth || len < 64 || len % 32 !== 0) return undefined;
   const raw = tryGuessRawBlob(hex);
-  /* v8 ignore next -- the guesser succeeds on any word-aligned payload */
+  /* v8 ignore next -- @preserve: the guesser succeeds on any word-aligned payload */
   if (!raw) return undefined;
   const startsWithOffset = hex.slice(2, 66) === "0000000000000000000000000000000000000000000000000000000000000020";
   const hasStructure = raw.inputs.some(

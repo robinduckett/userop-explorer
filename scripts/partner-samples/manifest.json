@@ -1,0 +1,56 @@
+[
+  {
+    "file": "scripts/partner-samples/00-e21fd0e9.txt",
+    "selector": "0xe21fd0e9",
+    "to": "0x6131b5fae19ea4f9d964eac0408e4408b66337b5",
+    "toLabel": "KyberSwap MetaAggregation",
+    "chainId": 1,
+    "bytes": 7012,
+    "hash": "0x76850536aa6842f3033d16083e767d1ddda27f447e48129d458f7603a10d84cf"
+  },
+  {
+    "file": "scripts/partner-samples/01-90411a32.txt",
+    "selector": "0x90411a32",
+    "to": "0x6352a56caadc4f1e25cd6c75970fa768a3304e64",
+    "toLabel": "OpenOcean Exchange",
+    "chainId": 1,
+    "bytes": 3492,
+    "hash": "0xebca827693f5cb951be29c1b84a8e0c2e9bf06ee144c67cdc4b223ed05017edf"
+  },
+  {
+    "file": "scripts/partner-samples/02-83bd37f9.txt",
+    "selector": "0x83bd37f9",
+    "to": "0xcf5540fffcdc3d510b18bfca6d2b9987b0772559",
+    "toLabel": "Odos Router v2",
+    "chainId": 1,
+    "bytes": 364,
+    "hash": "0xcb9b2beff7502bbfc38d47b084803f2c98f9d4c4058d16dcb58eaedfd4f4c2db"
+  },
+  {
+    "file": "scripts/partner-samples/03-04e45aaf.txt",
+    "selector": "0x04e45aaf",
+    "to": "0x13f4ea83d0bd40e75c8222255bc855a974568dd4",
+    "toLabel": "PancakeSwap Smart Router",
+    "chainId": 56,
+    "bytes": 228,
+    "hash": "0x6f2c4a514a6b3e034d15b21c30432d03a676f32da47b26c27c030551941cd4a3"
+  },
+  {
+    "file": "scripts/partner-samples/04-b858183f.txt",
+    "selector": "0xb858183f",
+    "to": "0x13f4ea83d0bd40e75c8222255bc855a974568dd4",
+    "toLabel": "PancakeSwap Smart Router",
+    "chainId": 56,
+    "bytes": 292,
+    "hash": "0x583485a2c5090d1a1ac3d68a8e6ab866975d8d71f9e6ff18e740d4606b16345d"
+  },
+  {
+    "file": "scripts/partner-samples/05-5ae401dc.txt",
+    "selector": "0x5ae401dc",
+    "to": "0x13f4ea83d0bd40e75c8222255bc855a974568dd4",
+    "toLabel": "PancakeSwap Smart Router",
+    "chainId": 56,
+    "bytes": 420,
+    "hash": "0xd3bd643e9511e133a0616ec5e283ef1235b42af5477118a85c8d1b5bab3f50ad"
+  }
+]

@@ -65,7 +65,6 @@ function pushCall(
   collapsed: ReadonlySet<string>,
   parentId: string | undefined,
 ): void {
-  // header
   const header: Segment[] = [];
   if (call.signature) {
     const paren = call.signature.indexOf("(");
@@ -86,7 +85,6 @@ function pushCall(
   header.push({ text: `  [${call.source}${call.exact ? " ✓" : ""}]`, role: "badge" });
   rows.push({ id: `${id}.h`, depth, marker: "leaf", segments: header, parentId });
 
-  // meta line
   if (call.selector.startsWith("0x") && call.signature) {
     let meta = `selector ${call.selector} · ${call.byteLength} bytes`;
     if (call.target) {

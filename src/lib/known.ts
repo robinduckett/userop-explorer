@@ -113,6 +113,10 @@ const KNOWN_SIGNATURES: string[] = [
   // ── 0x Exchange Proxy ────────────────────────────────────────────────────
   "function transformERC20(address inputToken, address outputToken, uint256 inputTokenAmount, uint256 minOutputTokenAmount, (uint32 deploymentNonce, bytes data)[] transformations)",
 
+  // ── Other aggregator routers (Relay swap sources) ────────────────────────
+  "function processRoute(address tokenIn, uint256 amountIn, address tokenOut, uint256 amountOutMin, address to, bytes route)", // Sushi RouteProcessor
+  "function swapCompact()", // Odos v2 — args are packed raw calldata, shown as trailing data
+
   // ── Misc / governance / proxies ──────────────────────────────────────────
   "function upgradeTo(address newImplementation)",
   "function upgradeToAndCall(address newImplementation, bytes data)",
@@ -153,6 +157,10 @@ export const KNOWN_ADDRESSES: Record<string, string> = {
   "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45": "Uniswap SwapRouter02",
   "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad": "Uniswap Universal Router",
   "0x66a9893cc07d91d95644aedd05d03f95e1dba8af": "Uniswap Universal Router v2",
+  "0x6131b5fae19ea4f9d964eac0408e4408b66337b5": "KyberSwap MetaAggregationRouter v2",
+  "0xcf5540fffcdc3d510b18bfca6d2b9987b0772559": "Odos Router v2",
+  "0x6352a56caadc4f1e25cd6c75970fa768a3304e64": "OpenOcean Exchange v2",
+  "0x13f4ea83d0bd40e75c8222255bc855a974568dd4": "PancakeSwap Smart Router",
   "0x1111111254eeb25477b68fb85ed929f73a960582": "1inch AggregationRouter v5",
   "0x111111125421ca6dc452d289314280a0f8842a65": "1inch AggregationRouter v6",
   "0xdef1c0ded9bec7f1a1670819833240f027b25eff": "0x Exchange Proxy",

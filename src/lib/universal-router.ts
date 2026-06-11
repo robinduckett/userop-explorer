@@ -59,10 +59,8 @@ export function describeV4Actions(actions: `0x${string}`): string | undefined {
 export function describeV3Path(path: `0x${string}`): string | undefined {
   const len = byteLength(path);
   if (len < 43 || (len - 20) % 23 !== 0) return undefined;
-  const parts: string[] = [];
-  let offset = 0;
-  parts.push(sliceBytes(path, 0, 20));
-  offset = 20;
+  const parts: string[] = [sliceBytes(path, 0, 20)];
+  let offset = 20;
   while (offset + 23 <= len) {
     const fee = parseInt(sliceBytes(path, offset, offset + 3).slice(2), 16);
     const token = sliceBytes(path, offset + 3, offset + 23);
@@ -138,7 +136,7 @@ function commandParamNode(
   value: unknown,
   commandName: string,
 ): ParamNode {
-  /* v8 ignore next -- every parameter in the command table is named */
+  /* v8 ignore next -- @preserve: every parameter in the command table is named */
   const name = param.name ?? "arg";
   if (param.type.endsWith("[]") && Array.isArray(value)) {
     const inner = param.type.slice(0, -2);
@@ -151,7 +149,7 @@ function commandParamNode(
     };
   }
   if (param.components && typeof value === "object" && value !== null) {
-    /* v8 ignore next -- every tuple in the command table has named components, so viem yields objects */
+    /* v8 ignore next -- @preserve: every tuple in the command table has named components, so viem yields objects */
     const vals = Array.isArray(value) ? value : param.components.map((c: any) => (value as any)[c.name]);
     return {
       name,
