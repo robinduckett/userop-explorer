@@ -4,12 +4,12 @@ import { renderCall, toJson } from "./lib/format.ts";
 import { fetchVerifiedAbi } from "./lib/verified.ts";
 import { CalldataInputError } from "./lib/types.ts";
 
-const HELP = `calldata — universal EVM calldata decoder (TUI + CLI)
+const HELP = `userop-explorer — universal EVM calldata decoder (TUI + CLI)
 
 usage:
-  calldata                          interactive TUI (paste calldata)
-  calldata <hex>                    decode once and print
-  echo <hex> | calldata             decode from stdin
+  userop-explorer                   interactive TUI (paste calldata)
+  userop-explorer <hex>             decode once and print
+  echo <hex> | userop-explorer      decode from stdin
 
 options:
   --json                output the decode tree as JSON

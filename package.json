@@ -1,17 +1,39 @@
 {
-  "name": "calldata-tui",
+  "name": "userop-explorer",
   "version": "0.1.0",
-  "description": "Universal Ethereum calldata decoder — CLI + TUI",
+  "description": "Universal Ethereum calldata decoder — interactive TUI and CLI",
   "type": "module",
   "license": "MIT",
+  "author": "Robin Lawson-Duckett <robin@diod.es>",
   "repository": "github:robinduckett/userop-explorer",
+  "homepage": "https://github.com/robinduckett/userop-explorer#readme",
+  "bugs": "https://github.com/robinduckett/userop-explorer/issues",
+  "keywords": [
+    "ethereum",
+    "calldata",
+    "decoder",
+    "abi",
+    "erc-4337",
+    "userop",
+    "tui",
+    "cli",
+    "viem",
+    "bun"
+  ],
   "engines": {
     "node": ">=24",
     "bun": ">=1.3"
   },
   "bin": {
-    "calldata": "src/index.tsx"
+    "userop-explorer": "src/index.tsx"
   },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "README.md",
+    "LICENSE",
+    "tui.png"
+  ],
   "scripts": {
     "start": "bun run src/index.tsx",
     "dev": "bun run src/index.tsx",

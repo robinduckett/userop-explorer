@@ -16,11 +16,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            artifact: calldata-linux-x64
+            artifact: userop-explorer-linux-x64
           - os: macos-latest
-            artifact: calldata-darwin-arm64
+            artifact: userop-explorer-darwin-arm64
           - os: windows-latest
-            artifact: calldata-windows-x64.exe
+            artifact: userop-explorer-windows-x64.exe
     steps:
       - uses: actions/checkout@v4
 
