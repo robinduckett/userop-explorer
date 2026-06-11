@@ -1,0 +1,110 @@
+[
+  {
+    "file": "scripts/relay-samples/00-0a2b8f36.txt",
+    "selector": "0x0a2b8f36",
+    "to": "0xccc88a9d1b4ed6b0eaba998850414b24f1c315be",
+    "chainId": 137,
+    "bytes": 10372,
+    "dir": "out",
+    "hash": "0x6d7b9293afef208de0058ca5187d480a6c2c7880ee2131f57db91c87a80be97a"
+  },
+  {
+    "file": "scripts/relay-samples/01-991f255f.txt",
+    "selector": "0x991f255f",
+    "to": "0xfc4ef5dff5a5e2c0d381ae073ad7ebb20ac60be2",
+    "chainId": 137,
+    "bytes": 9732,
+    "dir": "out",
+    "hash": "0xc95e417050ea909cf060686e5ca87e690052c5b32d01bbd4ca3d08f6ee851e31"
+  },
+  {
+    "file": "scripts/relay-samples/02-f9e4bab4.txt",
+    "selector": "0xf9e4bab4",
+    "to": "0xccc88a9d1b4ed6b0eaba998850414b24f1c315be",
+    "chainId": 8453,
+    "bytes": 7812,
+    "dir": "in",
+    "hash": "0x84a7026c1b3957eb54ce6796ef3dd1b6961a3c3ce3e4baa5b8f6267553c6f928"
+  },
+  {
+    "file": "scripts/relay-samples/03-765e827f.txt",
+    "selector": "0x765e827f",
+    "to": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108",
+    "chainId": 56,
+    "bytes": 7428,
+    "dir": "in",
+    "hash": "0x2dab33246993d4495696b0c89eca73add019065aaa60ce69348bfead3fbe8972"
+  },
+  {
+    "file": "scripts/relay-samples/04-ec6e7ad3.txt",
+    "selector": "0xec6e7ad3",
+    "to": "0xa53cd488c6a169310686d560198366fb98519da2",
+    "chainId": 10,
+    "bytes": 7364,
+    "dir": "in",
+    "hash": "0x732d51b170fe0bc7d1066a8f834bab368ed80ad33c7f93678de601dabb56351f"
+  },
+  {
+    "file": "scripts/relay-samples/05-cd6e13f7.txt",
+    "selector": "0xcd6e13f7",
+    "to": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+    "chainId": 8453,
+    "bytes": 6148,
+    "dir": "out",
+    "hash": "0xd872b621d807d3d63bc7e9125d13defceffc9a5a8a3f47b3d95721023b4fbe90"
+  },
+  {
+    "file": "scripts/relay-samples/06-a3443faa.txt",
+    "selector": "0xa3443faa",
+    "to": "0x452cf1b8597e6319cd21abd847312bf17e26d8d1",
+    "chainId": 2020,
+    "bytes": 3972,
+    "dir": "in",
+    "hash": "0x00d897b48371af07be16ece0765b3784238c4ee5deeb32056698c7b0a7f03cd4"
+  },
+  {
+    "file": "scripts/relay-samples/07-fda8aed4.txt",
+    "selector": "0xfda8aed4",
+    "to": "0x10f79ff7c5c80b48fdb200089e5c2c45b7b31300",
+    "chainId": 10,
+    "bytes": 3844,
+    "dir": "in",
+    "hash": "0xa1e8c2fad0a1f512a6ae520df100d8a7138c5bd18ac0f38152c5ebcdd9bb1010"
+  },
+  {
+    "file": "scripts/relay-samples/08-01020400.txt",
+    "selector": "0x01020400",
+    "to": "0x0000000000006ac72ed1d192fa28f0058d3f8806",
+    "chainId": 8453,
+    "bytes": 3386,
+    "dir": "in",
+    "hash": "0x2a5e5c21e6f7c1b93f0354f555a4ca9b5cfc4c67604d03e2012696d9d1d90218"
+  },
+  {
+    "file": "scripts/relay-samples/09-c3c16ee4.txt",
+    "selector": "0xc3c16ee4",
+    "to": "0xbf1c4b146e36ff9a1316b7b440434ebc7e36fc80",
+    "chainId": 56,
+    "bytes": 2916,
+    "dir": "in",
+    "hash": "0x1c8b5f9986b5084c2706fe5a9c1302180906ab65ff396fce556f484e7f5f0d50"
+  },
+  {
+    "file": "scripts/relay-samples/10-1fad948c.txt",
+    "selector": "0x1fad948c",
+    "to": "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+    "chainId": 8453,
+    "bytes": 2756,
+    "dir": "in",
+    "hash": "0x412ee0b72919e8f6fb68e196bd14690859ededef629283d8a55a449e3c2b3ff3"
+  },
+  {
+    "file": "scripts/relay-samples/11-174dea71.txt",
+    "selector": "0x174dea71",
+    "to": "0xca11bde05977b3631167028862be2a173976ca11",
+    "chainId": 1,
+    "bytes": 1860,
+    "dir": "in",
+    "hash": "0x7e383f47da8673dc3fbda548dab6e47393d15322fd437da89dcd948bcdd08b41"
+  }
+]
