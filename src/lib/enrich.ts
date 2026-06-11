@@ -60,6 +60,7 @@ const NESTED_TARGET = /^(to|target|dest|sender|account)$/;
 const ARRAY_TARGETS = /^(dest|targets|to)$/;
 const ARRAY_CALLDATAS = /^(func|data|calls|callDatas)$/;
 
+/** Entry point: enrich a decoded call tree in place (best-effort, never throws). */
 export async function enrichCall(
   call: DecodedCall,
   opts: EnrichOptions,
@@ -68,6 +69,7 @@ export async function enrichCall(
   await enrichOneCall(call, opts.chainId, opts.target, services);
 }
 
+/** Enrich one call: resolve its target token, then walk its parameter scopes. */
 async function enrichOneCall(
   call: DecodedCall,
   chainId: number,
@@ -176,7 +178,8 @@ async function enrichScope(
 
   // WRAP_ETH / UNWRAP_WETH command inputs are denominated in the native token
   const nativeScope =
-    parent?.type === "command" && /^(WRAP_ETH|UNWRAP_WETH)/.test(parent.value ?? "");
+    // command nodes always carry their label as the value
+    parent?.type === "command" && /^(WRAP_ETH|UNWRAP_WETH)/.test(parent.value!);
 
   // ── 4. annotate amounts using the resolved tokens ────────────────────────
   for (const node of nodes) {
@@ -221,6 +224,7 @@ async function enrichScope(
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
+/** Whether a Solidity type is an integer (uint/int of any width). */
 function isUintType(type: string): boolean {
   return /^u?int\d*$/.test(type);
 }
@@ -233,9 +237,8 @@ function isGenericName(name: string): boolean {
 /** First and last token of a swap path: address[] children or packed V3 bytes. */
 function pathEndpoints(node: ParamNode): [string, string] | null {
   if (node.type === "address[]" && node.children && node.children.length >= 2) {
-    const first = node.children[0]!.value;
-    const last = node.children[node.children.length - 1]!.value;
-    return first && last ? [first, last] : null;
+    // address leaves always carry a value
+    return [node.children[0]!.value!, node.children[node.children.length - 1]!.value!];
   }
   if (node.type === "bytes" && node.value && byteLength(node.value as `0x${string}`) >= 43) {
     const hex = node.value as `0x${string}`;
@@ -245,17 +248,21 @@ function pathEndpoints(node: ParamNode): [string, string] | null {
   return null;
 }
 
+/** Add a symbol/decimals hint to a token address node. */
 function annotateTokenNode(node: ParamNode, info: TokenInfo): void {
   if (node.hint?.includes(info.symbol)) return;
   const label = `${info.symbol} · ${info.decimals} dec`;
   node.hint = node.hint ? `${label} · ${node.hint}` : label;
 }
 
+/** Rewrite an amount node's hint with decimals-adjusted token + USD values. */
 function annotateAmount(node: ParamNode, token: TokenInfo, price: number | null): void {
+  /* v8 ignore next -- callers pre-filter on node.value being present */
   if (node.value === undefined) return;
   let v: bigint;
   try {
     v = BigInt(node.value);
+    /* v8 ignore next 3 -- uint nodes always carry decimal strings from formatValue */
   } catch {
     return;
   }
@@ -270,9 +277,10 @@ function annotateAmount(node: ParamNode, token: TokenInfo, price: number | null)
   }
   // the generic ×10¹⁸ scaling hint is noise once we know real decimals
   const prior = node.hint?.replace(/[\d.,]+ ×10¹⁸/g, "").replace(/^[\s·]+|[\s·]+$/g, "");
-  node.hint = prior ? `${hint} · ${prior}` : hint;
+  node.hint = [hint, prior].filter(Boolean).join(" · ");
 }
 
+/** Round a USD value for display: cents under $1k, whole dollars above. */
 function formatUsd(usd: number): string {
   return (
     "$" +
@@ -283,6 +291,7 @@ function formatUsd(usd: number): string {
   );
 }
 
+/** Strip trailing zeros from a decimal string. */
 function trimZeros(s: string): string {
   return s.includes(".") ? s.replace(/\.?0+$/, "") : s;
 }

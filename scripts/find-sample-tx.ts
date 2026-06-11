@@ -1,5 +1,6 @@
 // Dev helper: scan recent mainnet blocks for a tx to a contract we special-case
 // (Universal Router / EntryPoint) and print its calldata for manual testing.
+export {};
 const RPCS = [
   "https://ethereum-rpc.publicnode.com",
   "https://cloudflare-eth.com",
@@ -8,6 +9,7 @@ const RPCS = [
 ];
 let activeRpc: string | null = null;
 
+/** JSON-RPC call with per-URL failover across the public endpoints. */
 async function rpc(method: string, params: unknown[]): Promise<any> {
   const urls = activeRpc ? [activeRpc] : RPCS;
   let lastErr: unknown;

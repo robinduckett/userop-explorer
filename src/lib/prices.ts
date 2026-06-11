@@ -18,6 +18,7 @@ export function getUsdPrice(address: string, chainId: number): Promise<number | 
   return promise;
 }
 
+/** Uncached Relay price fetch; null on any failure or unknown asset. */
 async function fetchPrice(address: string, chainId: number): Promise<number | null> {
   const res = await fetch(
     `https://api.relay.link/currencies/token/price?address=${address}&chainId=${chainId}`,
@@ -25,5 +26,5 @@ async function fetchPrice(address: string, chainId: number): Promise<number | nu
   );
   if (!res.ok) return null;
   const data: any = await res.json();
-  return typeof data?.price === "number" && isFinite(data.price) ? data.price : null;
+  return Number.isFinite(data?.price) ? data.price : null;
 }

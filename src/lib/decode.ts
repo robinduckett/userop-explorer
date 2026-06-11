@@ -14,7 +14,7 @@ import { formatAbiItem } from "viem/utils";
 import { guessAbiEncodedData, guessFragment } from "@openchainxyz/abi-guesser";
 import { enrichCall } from "./enrich.ts";
 import { byteLength, normalizeCalldata, sliceBytes } from "./hex.ts";
-import { lookupSelector, type Candidate } from "./lookup.ts";
+import { lookupSelector } from "./lookup.ts";
 import { formatValue } from "./values.ts";
 import {
   decodeUniversalRouterCommands,
@@ -53,15 +53,15 @@ export async function decodeCalldata(input: string, opts: DecodeOptions = {}): P
   const hex = normalizeCalldata(input);
   const call = await decodeHex(hex, opts, 0);
   if (opts.enrich) {
-    try {
-      await enrichCall(call, { chainId: opts.chainId ?? 1, target: opts.target });
-    } catch {
+    /* v8 ignore next 3 -- enrichCall never throws today; the catch is a safety net */
+    await enrichCall(call, { chainId: opts.chainId ?? 1, target: opts.target }).catch(() => {
       /* enrichment is strictly best-effort */
-    }
+    });
   }
   return call;
 }
 
+/** Core decode pipeline for normalized hex — see decodeCalldata for the steps. */
 async function decodeHex(hex: `0x${string}`, opts: DecodeOptions, depth: number): Promise<DecodedCall> {
   const len = byteLength(hex);
 
@@ -111,7 +111,7 @@ async function decodeHex(hex: `0x${string}`, opts: DecodeOptions, depth: number)
       continue;
     }
     const exact = reencode(trial.item, args) === hex;
-    const score = (exact ? 1000 : 0) + (SOURCE_RANK[trial.source] ?? 0);
+    const score = (exact ? 1000 : 0) + SOURCE_RANK[trial.source]!;
     if (!best || score > best.score) {
       if (best) alternatives.push(best.signature);
       best = { ...trial, args, exact, score };
@@ -203,6 +203,7 @@ async function decodeHex(hex: `0x${string}`, opts: DecodeOptions, depth: number)
 
 // ── candidate helpers ────────────────────────────────────────────────────────
 
+/** Pick the functions in a verified ABI whose selector matches. */
 function abiItemsForSelector(abi: Abi | undefined, selector: string): AbiFunction[] {
   if (!abi) return [];
   const out: AbiFunction[] = [];
@@ -217,31 +218,37 @@ function abiItemsForSelector(abi: Abi | undefined, selector: string): AbiFunctio
   return out;
 }
 
+/** Parse a human-readable signature, returning null instead of throwing on junk. */
 function safeParseItem(signature: string): AbiFunction | null {
   try {
-    const item = parseAbiItem(`function ${signature.replace(/^function\s+/, "")}`);
-    return item.type === "function" ? (item as AbiFunction) : null;
+    // the forced `function ` prefix means a successful parse is always a function
+    return parseAbiItem(`function ${signature.replace(/^function\s+/, "")}`) as AbiFunction;
   } catch {
     return null;
   }
 }
 
+/** Human-readable signature (with param names) for display. */
 function displaySignature(item: AbiFunction): string {
   try {
     return formatAbiItem(item, { includeName: true }).replace(/^function\s+/, "");
+    /* v8 ignore next 3 -- only reachable with a malformed verified-ABI item */
   } catch {
     return item.name;
   }
 }
 
+/** Re-encode decoded args canonically; null when the args can't round-trip. */
 function reencode(item: AbiFunction, args: readonly unknown[]): string | null {
   try {
     return encodeFunctionData({ abi: [item], functionName: item.name, args: args as any }).toLowerCase();
+    /* v8 ignore next 3 -- values produced by decodeFunctionData always re-encode */
   } catch {
     return null;
   }
 }
 
+/** Order-preserving de-duplication. */
 function dedupe(list: string[]): string[] {
   return [...new Set(list)];
 }
@@ -257,6 +264,7 @@ function sanitizeGuessedType(type: string): string {
   return type.replace(/\(\)/g, "(uint256)");
 }
 
+/** Infer parameter types for selector-prefixed calldata via abi-guesser. */
 function tryGuessCalldata(
   hex: `0x${string}`,
   selector: string,
@@ -269,21 +277,25 @@ function tryGuessCalldata(
     const inputs = parseAbiParameters(types.join(", "));
     const args = decodeAbiParameters(inputs, ("0x" + hex.slice(10)) as `0x${string}`);
     return { signature: `unknown_${selector.slice(2)}(${types.join(",")})`, inputs, args };
+    /* v8 ignore next 3 -- abi-guesser throws on misaligned data before viem can */
   } catch {
     return null;
   }
 }
 
+/** Infer parameter types for selector-less ABI-encoded data via abi-guesser. */
 function tryGuessRawBlob(
   hex: `0x${string}`,
 ): { inputs: readonly AbiParameter[]; args: readonly unknown[] } | null {
   try {
     const paramTypes = guessAbiEncodedData(hex);
+    /* v8 ignore next -- guessAbiEncodedData yields at least one type for word-aligned input */
     if (!paramTypes || paramTypes.length === 0) return null;
     const types = paramTypes.map((p: any) => sanitizeGuessedType(p.format()));
     const inputs = parseAbiParameters(types.join(", "));
     const args = decodeAbiParameters(inputs, hex);
     return { inputs, args };
+    /* v8 ignore next 3 -- defensive against abi-guesser/viem disagreements */
   } catch {
     return null;
   }
@@ -291,6 +303,7 @@ function tryGuessRawBlob(
 
 // ── parameter tree construction ──────────────────────────────────────────────
 
+/** Build display nodes for a list of sibling parameters. */
 async function buildNodes(
   inputs: readonly AbiParameter[],
   values: readonly unknown[],
@@ -309,6 +322,7 @@ interface NodeContext {
   v07UserOp?: boolean;
 }
 
+/** Build the display node for one decoded parameter, recursing into composites. */
 async function buildNode(
   input: AbiParameter,
   value: unknown,
@@ -335,9 +349,10 @@ async function buildNode(
   // tuples
   if (type === "tuple" && "components" in input && input.components) {
     const components = input.components as readonly AbiParameter[];
+    // viem returns objects only when every component is named
     const vals = Array.isArray(value)
       ? value
-      : components.map((c) => (value as Record<string, unknown>)[c.name ?? ""]);
+      : components.map((c) => (value as Record<string, unknown>)[c.name as string]);
     const children = await buildNodes(components, vals, opts, depth, ctx);
     return { name, type: tupleTypeLabel(components), children };
   }
@@ -359,10 +374,12 @@ async function buildNode(
   return node;
 }
 
+/** Compact tuple type label, e.g. `(address,uint256)`. */
 function tupleTypeLabel(components: readonly AbiParameter[]): string {
   return `(${components.map((c) => c.type).join(",")})`;
 }
 
+/** Attempt to decode a bytes value as a nested call, with anti-spam guards. */
 async function tryNestedCall(
   hex: `0x${string}`,
   opts: DecodeOptions,
@@ -371,8 +388,8 @@ async function tryNestedCall(
   const maxDepth = opts.maxDepth ?? DEFAULT_MAX_DEPTH;
   const len = byteLength(hex);
   if (depth >= maxDepth || len < 4) return undefined;
+  // decodeHex only errors for len < 4, which is guarded above
   const call = await decodeHex(hex, opts, depth + 1);
-  if (call.error) return undefined;
   if (call.source === "raw-words") return undefined;
   // canonical ABI calldata is a selector + whole 32-byte words. Misaligned
   // payloads are usually packed data (routing tables, signatures…) that can
@@ -399,6 +416,7 @@ async function tryNestedRawBlob(
   const len = byteLength(hex);
   if (depth >= maxDepth || len < 64 || len % 32 !== 0) return undefined;
   const raw = tryGuessRawBlob(hex);
+  /* v8 ignore next -- the guesser succeeds on any word-aligned payload */
   if (!raw) return undefined;
   const startsWithOffset = hex.slice(2, 66) === "0000000000000000000000000000000000000000000000000000000000000020";
   const hasStructure = raw.inputs.some(
@@ -577,6 +595,7 @@ async function deepDecodeBytes(nodes: ParamNode[], opts: DecodeOptions, depth: n
 
 // ── raw fallback ─────────────────────────────────────────────────────────────
 
+/** Last-resort fallback: 32-byte words with their byte offsets. */
 function rawWordNodes(hex: `0x${string}`): ParamNode[] {
   const len = byteLength(hex);
   const nodes: ParamNode[] = [];

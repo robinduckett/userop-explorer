@@ -22,6 +22,7 @@ export async function fetchVerifiedAbi(
   return null;
 }
 
+/** Fetch a verified ABI from Sourcify (keyless). */
 async function trySourcify(address: string, chainId: number): Promise<Abi | null> {
   try {
     const res = await fetch(
@@ -36,6 +37,7 @@ async function trySourcify(address: string, chainId: number): Promise<Abi | null
   }
 }
 
+/** Fetch a verified ABI from the Etherscan v2 multi-chain API. */
 async function tryEtherscan(address: string, chainId: number, apiKey: string): Promise<Abi | null> {
   try {
     const res = await fetch(

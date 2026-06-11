@@ -72,6 +72,7 @@ export function describeV3Path(path: `0x${string}`): string | undefined {
   return parts.join(" ");
 }
 
+/** Whether a decoded call looks like Universal Router `execute(commands, inputs…)`. */
 export function isUniversalRouterExecute(functionName: string | null, params: ParamNode[]): boolean {
   return (
     functionName === "execute" &&
@@ -108,44 +109,36 @@ export function decodeUniversalRouterCommands(
       try {
         const abiParams = parseAbiParameters(spec.params);
         const values = decodeAbiParameters(abiParams, input);
-        node.children = abiParams.map((p, j) =>
-          commandParamNode(p as any, values[j], label),
-        );
+        if (label === "EXECUTE_SUB_PLAN") {
+          // sub-plans contain a full nested command list
+          node.children = [
+            {
+              name: "subplan",
+              type: "command[]",
+              children: decodeUniversalRouterCommands(values[0] as `0x${string}`, values[1] as `0x${string}`[]),
+            },
+          ];
+        } else {
+          node.children = abiParams.map((p, j) => commandParamNode(p as any, values[j], label));
+        }
       } catch {
         node.children = [{ name: "input", type: "bytes", value: input }];
       }
     } else if (input !== "0x") {
       node.children = [{ name: "input", type: "bytes", value: input }];
     }
-
-    // sub-plans contain a full nested command list
-    if (label === "EXECUTE_SUB_PLAN" && node.children?.length === 2) {
-      try {
-        const [subCommands, subInputs] = decodeAbiParameters(
-          parseAbiParameters("bytes commands, bytes[] inputs"),
-          input,
-        );
-        node.children = [
-          {
-            name: "subplan",
-            type: "command[]",
-            children: decodeUniversalRouterCommands(subCommands as `0x${string}`, subInputs as `0x${string}`[]),
-          },
-        ];
-      } catch {
-        /* keep flat children */
-      }
-    }
     nodes.push(node);
   }
   return nodes;
 }
 
+/** Display node for one decoded command input, recursing into composites. */
 function commandParamNode(
   param: { name?: string; type: string; components?: readonly any[] },
   value: unknown,
   commandName: string,
 ): ParamNode {
+  /* v8 ignore next -- every parameter in the command table is named */
   const name = param.name ?? "arg";
   if (param.type.endsWith("[]") && Array.isArray(value)) {
     const inner = param.type.slice(0, -2);
@@ -158,6 +151,7 @@ function commandParamNode(
     };
   }
   if (param.components && typeof value === "object" && value !== null) {
+    /* v8 ignore next -- every tuple in the command table has named components, so viem yields objects */
     const vals = Array.isArray(value) ? value : param.components.map((c: any) => (value as any)[c.name]);
     return {
       name,

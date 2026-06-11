@@ -34,6 +34,7 @@ interface CliArgs {
   help: boolean;
 }
 
+/** Parse CLI flags (no dependency — the surface is tiny). */
 function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { json: false, full: false, color: true, enrich: true, chain: 1, help: false };
   for (let i = 0; i < argv.length; i++) {
@@ -54,12 +55,14 @@ function parseArgs(argv: string[]): CliArgs {
   return args;
 }
 
+/** Read all of stdin (piped calldata). */
 async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
   return Buffer.concat(chunks).toString("utf8");
 }
 
+/** Entry point: one-shot decode for args/stdin, OpenTUI app otherwise. */
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {

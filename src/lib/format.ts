@@ -23,6 +23,7 @@ const codes = {
 
 type Paint = (s: string) => string;
 
+/** Build per-color paint functions (no-ops when color is disabled). */
 function painters(color: boolean): Record<keyof typeof codes, Paint> {
   const out = {} as Record<keyof typeof codes, Paint>;
   for (const key of Object.keys(codes) as (keyof typeof codes)[]) {
@@ -49,6 +50,7 @@ export function renderCall(call: DecodedCall, opts: FormatOptions = {}): string[
   return lines;
 }
 
+/** Append the rendered lines for one call (header, meta, params) to `lines`. */
 function renderCallInto(
   lines: string[],
   call: DecodedCall,
@@ -57,7 +59,7 @@ function renderCallInto(
   opts: FormatOptions,
 ): void {
   // header
-  const badge = c.gray(`[${SOURCE_BADGE[call.source] ?? call.source}${call.exact ? " ✓" : ""}]`);
+  const badge = c.gray(`[${SOURCE_BADGE[call.source]}${call.exact ? " ✓" : ""}]`);
   if (call.signature) {
     const sig = call.signature;
     const paren = sig.indexOf("(");
@@ -87,6 +89,7 @@ function renderCallInto(
   }
 }
 
+/** Render sibling nodes with box-drawing branch guides. */
 function renderNodes(
   lines: string[],
   nodes: ParamNode[],
@@ -102,6 +105,7 @@ function renderNodes(
   });
 }
 
+/** Render one node line (plus its children / nested call when present). */
 function renderNode(
   lines: string[],
   node: ParamNode,
@@ -140,6 +144,7 @@ function renderNode(
   lines.push(`${branchIndent}${label} ${c.dim("=")} ${painted}${hint}`);
 }
 
+/** Color a value by its Solidity type. */
 function paintValue(value: string, type: string, c: Record<keyof typeof codes, Paint>): string {
   if (type === "address") return c.green(value);
   if (type === "bool") return value === "true" ? c.green(value) : c.red(value);

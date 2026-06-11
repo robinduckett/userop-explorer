@@ -95,9 +95,21 @@ After decoding, the tree is annotated best-effort:
 ## Development
 
 ```sh
-bun test          # offline-friendly test suite (enrichment uses fake services)
-bunx tsc --noEmit # type-check
+bun run lint           # eslint (typescript-eslint + enforced jsdoc on every function)
+bun run typecheck      # tsc --noEmit
+bun run test           # vitest — fully offline (network is mocked in tests/mock-net.ts)
+bun run test:coverage  # coverage report (html + lcov); 100% thresholds enforced
 ```
+
+Unit coverage is held at **100% lines / statements / branches / functions** for the
+decoder library and tree model (`src/lib/**`, `src/tui/tree.ts`); the interactive view
+and process entry are exercised by the ConPTY e2e instead.
+
+CI (GitHub Actions): [ci.yml](.github/workflows/ci.yml) runs lint + typecheck + coverage
+on every push/PR; [e2e.yml](.github/workflows/e2e.yml) drives the real TUI in a Windows
+ConPTY (paste → decode → navigate → collapse → quit); [release.yml](.github/workflows/release.yml)
+compiles standalone binaries (`bun build --compile`) for Linux/macOS/Windows and attaches
+them when a GitHub release is published.
 
 `scripts/find-sample-tx.ts` grabs a recent mainnet tx to the Universal Router / EntryPoint
 for end-to-end testing; `scripts/drive-tui.py` drives the TUI in a real ConPTY (Windows,

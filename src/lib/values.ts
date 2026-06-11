@@ -35,6 +35,7 @@ export function formatValue(type: string, raw: unknown, name?: string): Formatte
   return { value: String(raw) };
 }
 
+/** Format an integer with max-uint / timestamp / ×10¹⁸ hints. */
 function formatInteger(v: bigint, name?: string): FormattedValue {
   if (v === maxUint256) return { value: v.toString(), hint: "max uint256 (unlimited)" };
   if (v >= TS_MIN && v <= TS_MAX && !(name && NOT_TIME.test(name))) {
@@ -48,6 +49,7 @@ function formatInteger(v: bigint, name?: string): FormattedValue {
   return { value: v.toString() };
 }
 
+/** Strip trailing zeros from a decimal string. */
 function trimZeros(s: string): string {
   return s.includes(".") ? s.replace(/\.?0+$/, "") : s;
 }

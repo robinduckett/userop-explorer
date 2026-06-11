@@ -29,6 +29,7 @@ export function normalizeCalldata(input: string): `0x${string}` {
   return ("0x" + s.toLowerCase()) as `0x${string}`;
 }
 
+/** Number of bytes encoded by a 0x-hex string. */
 export function byteLength(hex: `0x${string}`): number {
   return (hex.length - 2) / 2;
 }

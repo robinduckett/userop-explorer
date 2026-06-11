@@ -43,6 +43,7 @@ export interface Row {
 
 const MAX_VALUE_CHARS = 66;
 
+/** Flatten a decoded call into rows, omitting subtrees of collapsed ids. */
 export function flattenCall(call: DecodedCall, collapsed: ReadonlySet<string>): Row[] {
   const rows: Row[] = [];
   pushCall(rows, call, "r", 0, collapsed, undefined);
@@ -55,6 +56,7 @@ export function collectCollapsibleIds(call: DecodedCall): string[] {
   return rows.filter((r) => r.marker !== "leaf").map((r) => r.id);
 }
 
+/** Emit header/meta/note rows for a call, then its parameter rows. */
 function pushCall(
   rows: Row[],
   call: DecodedCall,
@@ -109,6 +111,7 @@ function pushCall(
   }
 }
 
+/** Emit the row for one node and, unless collapsed, its descendants. */
 function pushNode(
   rows: Row[],
   node: ParamNode,
@@ -155,20 +158,24 @@ function pushNode(
   }
 }
 
+/** Short summary shown on a collapsed row: nested fn name or item count. */
 function collapsedSummary(node: ParamNode): string {
   if (node.nested) {
     const fn = node.nested.functionName ?? node.nested.selector;
     return `… ${fn}(…)`;
   }
-  const n = node.children?.length ?? 0;
+  // only reachable for collapsible nodes, which always have children here
+  const n = node.children!.length;
   return `… ${n} item${n === 1 ? "" : "s"}`;
 }
 
+/** Truncate long hex for single-line display. */
 function displayValue(node: ParamNode): string {
-  const v = node.value ?? "";
+  const v = node.value!; // guarded by the caller
   return v.startsWith("0x") ? truncateHex(v, MAX_VALUE_CHARS) : v;
 }
 
+/** Map a Solidity type to its display color role. */
 function valueRole(type: string): SegmentRole {
   if (type === "address") return "address";
   if (type === "bool") return "bool";

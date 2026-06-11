@@ -1,0 +1,45 @@
+name: Release binaries
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.artifact }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: calldata-linux-x64
+          - os: macos-latest
+            artifact: calldata-darwin-arm64
+          - os: windows-latest
+            artifact: calldata-windows-x64.exe
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Compile standalone binary
+        run: bun build --compile src/index.tsx --outfile dist/${{ matrix.artifact }}
+
+      - name: Smoke test (one-shot decode)
+        shell: bash
+        run: ./dist/${{ matrix.artifact }} --no-color --no-enrich 0xa9059cbb000000000000000000000000ab5801a7d398351b8be11c439e05c5b3259aec9b0000000000000000000000000000000000000000000000004563918244f40000 | grep -q "transfer(address to, uint256 amount)"
+
+      - name: Attach binary to the release
+        shell: bash
+        run: gh release upload "${{ github.event.release.tag_name }}" "dist/${{ matrix.artifact }}" --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

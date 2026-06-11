@@ -1,5 +1,6 @@
 // Dev helper: trawl recent Relay.link requests for complex public calldata
 // and save the most interesting candidates as decoder test inputs.
+export {};
 
 interface Candidate {
   selector: string;
@@ -13,6 +14,7 @@ interface Candidate {
 
 const candidates = new Map<string, Candidate>(); // best (longest) per selector
 
+/** Track the largest payload seen per selector. */
 function consider(tx: any, dir: "in" | "out") {
   const d = tx?.data;
   if (!d?.data || typeof d.data !== "string" || d.data.length < 10) return;

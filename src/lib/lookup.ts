@@ -11,6 +11,7 @@ export interface Candidate {
 const cache = new Map<string, Candidate[]>();
 const TIMEOUT_MS = 7_000;
 
+/** GET a JSON document with a hard timeout. */
 async function fetchJson(url: string): Promise<any> {
   const res = await fetch(url, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -20,6 +21,7 @@ async function fetchJson(url: string): Promise<any> {
   return res.json();
 }
 
+/** Query the openchain.xyz signature database (spam-filtered). */
 async function lookupOpenchain(selector: string): Promise<Candidate[]> {
   const data = await fetchJson(
     `https://api.openchain.xyz/signature-database/v1/lookup?function=${selector}&filter=true`,
@@ -30,6 +32,7 @@ async function lookupOpenchain(selector: string): Promise<Candidate[]> {
     .map((e) => ({ signature: e.name, source: "openchain" as const }));
 }
 
+/** Query 4byte.directory, oldest entries first (newer dupes are usually spam). */
 async function lookup4byte(selector: string): Promise<Candidate[]> {
   const data = await fetchJson(
     `https://www.4byte.directory/api/v1/signatures/?hex_signature=${selector}&ordering=created_at`,

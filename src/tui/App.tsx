@@ -30,6 +30,7 @@ const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", 
 
 type FocusZone = "calldata" | "context" | "tree";
 
+/** Interactive decoder: calldata + target inputs above a navigable result tree. */
 export default function App({ defaultTarget, defaultChainId }: { defaultTarget?: string; defaultChainId?: number }) {
   const renderer = useRenderer();
   const [calldata, setCalldata] = useState("");
@@ -268,6 +269,7 @@ export default function App({ defaultTarget, defaultChainId }: { defaultTarget?:
   );
 }
 
+/** Parse the target field: `0xaddress`, `0xaddress:chainId`, or `:chainId`. */
 function parseContext(s: string): { chainId: number; target?: string; error?: string } {
   const trimmed = s.trim();
   if (!trimmed) return { chainId: 1 };

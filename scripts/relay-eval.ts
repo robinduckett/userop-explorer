@@ -9,6 +9,7 @@ const manifestPath =
 const manifest: { file: string; selector: string; to: string; chainId: number; bytes: number }[] =
   await Bun.file(manifestPath).json();
 
+/** Count calls in the decoded tree, bucketed by signature source. */
 function grade(call: DecodedCall): { calls: number; bySource: Record<string, number> } {
   const bySource: Record<string, number> = {};
   let calls = 0;

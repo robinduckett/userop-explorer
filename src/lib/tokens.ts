@@ -34,6 +34,7 @@ const erc20Abi = parseAbi([
 const clientCache = new Map<number, PublicClient | null>();
 const tokenCache = new Map<string, Promise<TokenInfo | null>>();
 
+/** Find a viem chain definition by id. */
 function chainById(id: number): Chain | undefined {
   for (const c of Object.values(allChains)) {
     if (c && typeof c === "object" && "id" in c && (c as Chain).id === id) return c as Chain;
@@ -71,6 +72,7 @@ export function getTokenInfo(address: string, chainId: number): Promise<TokenInf
   return promise;
 }
 
+/** Uncached on-chain metadata read; null when the address isn't an ERC-20. */
 async function fetchTokenInfo(address: string, chainId: number): Promise<TokenInfo | null> {
   const client = clientFor(chainId);
   if (!client) return null;

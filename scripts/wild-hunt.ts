@@ -1,6 +1,7 @@
 // Dev helper: scan recent blocks on several chains for nasty calldata —
 // large payloads to notoriously complex protocols — and save unique-selector
 // samples for decoder stress testing.
+export {};
 
 const CHAINS: { chainId: number; rpc: string; blocks: number }[] = [
   { chainId: 1, rpc: "https://ethereum-rpc.publicnode.com", blocks: 15 },
@@ -41,6 +42,7 @@ interface Candidate {
   score: number;
 }
 
+/** Single JSON-RPC call against one endpoint with a hard timeout. */
 async function rpc(url: string, method: string, params: unknown[]): Promise<any> {
   const res = await fetch(url, {
     method: "POST",
